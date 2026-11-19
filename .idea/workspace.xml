@@ -4,11 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="created code to ensure i can load and access the cell image dataset">
-      <change afterPath="$PROJECT_DIR$/analyse_dataset.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/check_image_dimension.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/dataset.py" afterDir="false" />
+    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="introduced more dataset handeling and analysing the dataset provided">
+      <change afterPath="$PROJECT_DIR$/src/test_dinov2.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test_dinov2_real_image.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/train_classifier.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/dataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/dataset.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,61 +40,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0127975828044735" />
-      <entry key="MS500" value="1.594509449862231" />
-      <entry key="S2" value="4.249449707733362" />
-      <entry key="S5" value="8.184744552339417" />
-      <entry key="S10" value="11.238999546990472" />
-      <entry key="S30" value="15.094299148181282" />
-      <entry key="S60" value="17.18422239002054" />
-      <entry key="M2" value="19.125856276165507" />
-      <entry key="M5" value="21.07207153120749" />
-      <entry key="M10" value="21.953548894549595" />
-      <entry key="M15" value="22.282208816718043" />
-      <entry key="M30" value="22.63052321290299" />
-      <entry key="H1" value="22.812517363403483" />
-      <entry key="H2" value="22.905559823295693" />
-      <entry key="H4" value="22.952603569673467" />
-      <entry key="D1" value="22.992075963572592" />
-      <entry key="W1" value="22.99886738975175" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000002367717034" />
+      <entry key="S2" value="1.0222621832226542" />
+      <entry key="S5" value="1.2540869172306963" />
+      <entry key="S10" value="1.7654019978850817" />
+      <entry key="S30" value="4.295743990311687" />
+      <entry key="S60" value="6.960068640956319" />
+      <entry key="M2" value="9.3551735717154" />
+      <entry key="M5" value="11.484288100210094" />
+      <entry key="M10" value="12.50738986618199" />
+      <entry key="M15" value="12.934432838414814" />
+      <entry key="M30" value="14.078355976877496" />
+      <entry key="H1" value="26.230862035971132" />
+      <entry key="H2" value="71.95483226109724" />
+      <entry key="H4" value="141.17525609904848" />
+      <entry key="D1" value="260.7541465691138" />
+      <entry key="W1" value="290.66672563333486" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="5.99226862204295E-235" />
-      <entry key="MS500" value="1.430616816899387E-47" />
-      <entry key="S2" value="2.058507516880115E-12" />
-      <entry key="S5" value="2.732185107892244E-5" />
-      <entry key="S10" value="0.007128684351120101" />
-      <entry key="S30" value="0.31863542172920495" />
-      <entry key="S60" value="0.9032303619473389" />
-      <entry key="M2" value="1.6013495852586244" />
-      <entry key="M5" value="2.31598007181027" />
-      <entry key="M10" value="2.6323103300338797" />
-      <entry key="M15" value="2.748725533539542" />
-      <entry key="M30" value="2.8711695789838867" />
-      <entry key="H1" value="2.934763258370094" />
-      <entry key="H2" value="2.967173261553195" />
-      <entry key="H4" value="2.9835341606005246" />
-      <entry key="D1" value="2.997248373559848" />
-      <entry key="W1" value="2.999606730822864" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="6.047967522646305E-209" />
+      <entry key="S60" value="1.2443891804556341E-104" />
+      <entry key="M2" value="1.879598115372301E-52" />
+      <entry key="M5" value="3.9135091883931376E-21" />
+      <entry key="M10" value="1.0820637745850324E-10" />
+      <entry key="M15" value="3.273973978245272E-7" />
+      <entry key="M30" value="9.9090214182594E-4" />
+      <entry key="H1" value="0.05452040018644842" />
+      <entry key="H2" value="0.4044230382749232" />
+      <entry key="H4" value="1.1014822553892052" />
+      <entry key="D1" value="2.5386167911236917" />
+      <entry key="W1" value="2.929278502911139" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9646618519062667" />
-      <entry key="MS500" value="1.5778551690606697" />
-      <entry key="S2" value="4.236963183673731" />
-      <entry key="S5" value="8.174471111488725" />
-      <entry key="S10" value="11.238206131467912" />
-      <entry key="S30" value="15.39877147118992" />
-      <entry key="S60" value="18.0665729386149" />
-      <entry key="M2" value="20.705664667734894" />
-      <entry key="M5" value="23.373836732511812" />
-      <entry key="M10" value="24.577371548836297" />
-      <entry key="M15" value="25.02492429728391" />
-      <entry key="M30" value="25.498499283994725" />
-      <entry key="H1" value="25.745634218075796" />
-      <entry key="H2" value="25.87189714037987" />
-      <entry key="H4" value="25.935716530204207" />
-      <entry key="D1" value="25.98925368518726" />
-      <entry key="W1" value="25.998464016324277" />
+      <entry key="MS100" value="0.9012504626108302" />
+      <entry key="MS500" value="0.9794205291646815" />
+      <entry key="S2" value="1.0169537526683305" />
+      <entry key="S5" value="1.251430540456734" />
+      <entry key="S10" value="1.7634166495626133" />
+      <entry key="S30" value="4.293825517175381" />
+      <entry key="S60" value="6.958436335320039" />
+      <entry key="M2" value="9.35405488068053" />
+      <entry key="M5" value="11.483729434020402" />
+      <entry key="M10" value="12.50708122284804" />
+      <entry key="M15" value="12.934218187861362" />
+      <entry key="M30" value="14.079190772941136" />
+      <entry key="H1" value="26.285011339277464" />
+      <entry key="H2" value="72.35856589671047" />
+      <entry key="H4" value="142.27602096464133" />
+      <entry key="D1" value="263.29253655087876" />
+      <entry key="W1" value="293.595967888204" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -108,30 +109,34 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python.analyse_dataset.executor": "Run",
-    "Python.check_image_dimension.executor": "Run",
-    "Python.dataset.executor": "Run",
-    "Python.inspect_dataset.executor": "Run",
-    "Python.test_pytorch.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "to.speed.mode.migration.done": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.analyse_dataset.executor&quot;: &quot;Run&quot;,
+    &quot;Python.check_image_dimension.executor&quot;: &quot;Run&quot;,
+    &quot;Python.dataset.executor&quot;: &quot;Run&quot;,
+    &quot;Python.inspect_dataset.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_dinov2.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_dinov2_real_image.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_pytorch.executor&quot;: &quot;Run&quot;,
+    &quot;Python.train_classifier.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -147,7 +152,10 @@
       <option name="presentableId" value="Default" />
       <updated>1792850880962</updated>
       <workItem from="1794492632778" duration="104000" />
-      <workItem from="1794672811128" duration="2058000" />
+      <workItem from="1794672811128" duration="2769000" />
+      <workItem from="1794920437081" duration="9487000" />
+      <workItem from="1795022462503" duration="1160000" />
+      <workItem from="1795023662919" duration="9029000" />
     </task>
     <task id="LOCAL-00001" summary="Add a new project to Git">
       <option name="closed" value="true" />
@@ -173,7 +181,15 @@
       <option name="project" value="LOCAL" />
       <updated>1794674852558</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="introduced more dataset handeling and analysing the dataset provided">
+      <option name="closed" value="true" />
+      <created>1794676336380</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1794676336380</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -183,7 +199,8 @@
     <MESSAGE value="Add a new project to Git" />
     <MESSAGE value="Installed PyTorch and added a file to test that it's running a receive GPU information" />
     <MESSAGE value="created code to ensure i can load and access the cell image dataset" />
-    <option name="LAST_COMMIT_MESSAGE" value="created code to ensure i can load and access the cell image dataset" />
+    <MESSAGE value="introduced more dataset handeling and analysing the dataset provided" />
+    <option name="LAST_COMMIT_MESSAGE" value="introduced more dataset handeling and analysing the dataset provided" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -197,9 +214,12 @@
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/IndividualProject$dataset.coverage" NAME="dataset Coverage Results" MODIFIED="1794676016275" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
+    <SUITE FILE_PATH="coverage/IndividualProject$dataset.coverage" NAME="dataset Coverage Results" MODIFIED="1795023967890" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
+    <SUITE FILE_PATH="coverage/IndividualProject$train_classifier.coverage" NAME="train_classifier Coverage Results" MODIFIED="1795036209750" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
     <SUITE FILE_PATH="coverage/IndividualProject$check_image_dimension.coverage" NAME="check_image_dimension Coverage Results" MODIFIED="1794675467874" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/IndividualProject$analyse_dataset.coverage" NAME="analyse_dataset Coverage Results" MODIFIED="1794675229409" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/IndividualProject$test_dinov2.coverage" NAME="test_dinov2 Coverage Results" MODIFIED="1794921867451" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
+    <SUITE FILE_PATH="coverage/IndividualProject$test_dinov2_real_image.coverage" NAME="test_dinov2_real_image Coverage Results" MODIFIED="1794922067390" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
     <SUITE FILE_PATH="coverage/IndividualProject$inspect_dataset.coverage" NAME="inspect_dataset Coverage Results" MODIFIED="1794674809518" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>

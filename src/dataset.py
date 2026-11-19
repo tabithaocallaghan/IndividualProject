@@ -1,14 +1,16 @@
 
-from pathlib import Path
+import os
+import random
+import numpy as np
+import torch
 
-#import torch
+from pathlib import Path
 from torch.utils.data import Dataset, DataLoader, Subset
 from torchvision import transforms
-
 from PIL import Image, ImageOps
 
 from sklearn.model_selection import train_test_split
-
+import matplotlib.pyplot as plt
 
 
 # ==========================================
@@ -35,14 +37,15 @@ RANDOM_STATE = 42
 # 2. IMAGE PREPROCESSING
 # ==========================================
 
-image_transform = transforms.Compose([
+# Common preprocessing for all images
+base_transform = transforms.Compose([
 
     transforms.Lambda(
         lambda image: ImageOps.pad(
             image,
             (IMAGE_SIZE, IMAGE_SIZE),
             method=Image.Resampling.BICUBIC,
-            color=(0, 0, 0)
+            color=(255, 255, 255)
         )
     ),
 
@@ -52,8 +55,43 @@ image_transform = transforms.Compose([
         mean=[0.485, 0.456, 0.406],
         std=[0.229, 0.224, 0.225]
     )
-
 ])
+
+
+# Training-only augmentation
+train_transform = transforms.Compose([
+
+    transforms.Lambda(
+        lambda image: ImageOps.pad(
+            image,
+            (IMAGE_SIZE, IMAGE_SIZE),
+            method=Image.Resampling.BICUBIC,
+            color=(255, 255, 255)
+        )
+    ),
+
+    transforms.RandomHorizontalFlip(p=0.5),
+
+    transforms.RandomVerticalFlip(p=0.5),
+
+    transforms.RandomChoice([
+        transforms.Lambda(lambda image: image),
+        transforms.RandomRotation((90, 90)),
+        transforms.RandomRotation((180, 180)),
+        transforms.RandomRotation((270, 270))
+    ]),
+
+    transforms.ToTensor(),
+
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+    )
+])
+
+
+# Validation and testing use no augmentation
+eval_transform = base_transform
 
 
 # ==========================================
@@ -78,9 +116,7 @@ class CancerCellDataset(Dataset):
         # Find RGB images for each class
         for class_name in CLASS_FOLDERS:
 
-            rgb_folder = (
-                self.root_dir / class_name / "rgb"
-            )
+            rgb_folder = self.root_dir / class_name / "rgb"
 
             if not rgb_folder.exists():
                 raise FileNotFoundError(
@@ -125,33 +161,37 @@ class CancerCellDataset(Dataset):
         return image, label
 
 
+
 # ==========================================
-# 4. LOAD DATASET
+# 4. CREATE DATASETS AND SPLIT INDICES
 # ==========================================
 
-dataset = CancerCellDataset(
+# Dataset with augmentation for training
+train_full_dataset = CancerCellDataset(
     root_dir=DATASET_PATH,
-    transform=image_transform
+    transform=train_transform
 )
 
-labels = dataset.labels
+# Dataset without augmentation for validation/testing
+eval_full_dataset = CancerCellDataset(
+    root_dir=DATASET_PATH,
+    transform=eval_transform
+)
+
+labels = train_full_dataset.labels
 
 print("\nCLASS DISTRIBUTION")
 
-for class_name, class_index in dataset.class_to_idx.items():
+for class_name, class_index in train_full_dataset.class_to_idx.items():
 
     count = labels.count(class_index)
 
     print(f"{class_name}: {count}")
 
 
-# ==========================================
-# 5. SPLIT DATASET
-# ==========================================
+# Split dataset indices
+indices = list(range(len(train_full_dataset)))
 
-indices = list(range(len(dataset)))
-
-# First split: 70% training, 30% remaining
 train_indices, remaining_indices = train_test_split(
     indices,
     test_size=0.30,
@@ -159,7 +199,6 @@ train_indices, remaining_indices = train_test_split(
     stratify=labels
 )
 
-# Second split: divide remaining into validation and test
 remaining_labels = [
     labels[index] for index in remaining_indices
 ]
@@ -172,21 +211,27 @@ val_indices, test_indices = train_test_split(
 )
 
 
-# Create subsets
-train_dataset = Subset(dataset, train_indices)
-val_dataset = Subset(dataset, val_indices)
-test_dataset = Subset(dataset, test_indices)
+# Create subsets using the appropriate dataset
+train_dataset = Subset(train_full_dataset, train_indices)
+
+val_dataset = Subset(eval_full_dataset, val_indices)
+
+test_dataset = Subset(eval_full_dataset, test_indices)
 
 
 # ==========================================
 # 6. CREATE DATALOADERS
 # ==========================================
 
+generator = torch.Generator()
+generator.manual_seed(RANDOM_STATE)
+
 train_loader = DataLoader(
     train_dataset,
     batch_size=BATCH_SIZE,
     shuffle=True,
-    num_workers=0
+    num_workers=0,
+    generator=generator
 )
 
 val_loader = DataLoader(
@@ -204,70 +249,68 @@ test_loader = DataLoader(
 )
 
 
-# ==========================================
-# 7. DISPLAY DATASET INFORMATION
-# ==========================================
-
-print("\nDATASET SPLIT")
-print("=" * 35)
-
-print(f"Training images:   {len(train_dataset)}")
-print(f"Validation images: {len(val_dataset)}")
-print(f"Testing images:    {len(test_dataset)}")
-
 
 # ==========================================
-# 8. TEST DATA LOADING
+# 7. DATASET DIAGNOSTICS
 # ==========================================
 
-images, labels_batch = next(iter(train_loader))
+def show_dataset_information():
 
-print("\nBATCH TEST")
-print("=" * 35)
+    print("\nDATASET SPLIT")
 
-print("Image batch shape:", images.shape)
-print("Label batch shape:", labels_batch.shape)
+    print(f"Training images:   {len(train_dataset)}")
+    print(f"Validation images: {len(val_dataset)}")
+    print(f"Testing images:    {len(test_dataset)}")
 
-print("Image data type:", images.dtype)
-print("Label data type:", labels_batch.dtype)
+    images, labels_batch = next(iter(train_loader))
 
-print("\nFirst 10 labels:", labels_batch[:10].tolist())
+    print("\nBATCH TEST")
 
-print("\nDATASET PIPELINE COMPLETE")
+    print("Image batch shape:", images.shape)
+    print("Label batch shape:", labels_batch.shape)
+
+    print("Image data type:", images.dtype)
+    print("Label data type:", labels_batch.dtype)
+
+    print("\nFirst 10 labels:", labels_batch[:10].tolist())
+
+    print("\nDATASET PIPELINE COMPLETE")
 
 
-import matplotlib.pyplot as plt
-import numpy as np
+def display_preprocessed_images():
 
-# Get one batch from the training DataLoader
-images, labels_batch = next(iter(train_loader))
+    images, labels_batch = next(iter(train_loader))
 
-# ImageNet normalisation values
-mean = np.array([0.485, 0.456, 0.406])
-std = np.array([0.229, 0.224, 0.225])
+    mean = np.array([0.485, 0.456, 0.406])
+    std = np.array([0.229, 0.224, 0.225])
 
-class_names = ["Type 1", "Type 2", "Type 3", "Type 4"]
+    class_names = ["Type 1", "Type 2", "Type 3", "Type 4"]
 
-# Create a 4 x 4 image grid
-fig, axes = plt.subplots(4, 4, figsize=(12, 12))
+    fig, axes = plt.subplots(4, 4, figsize=(12, 12))
 
-for i, ax in enumerate(axes.flat):
+    for i, ax in enumerate(axes.flat):
 
-    # Convert tensor into a NumPy image
-    image = images[i].permute(1, 2, 0).numpy()
+        image = images[i].permute(1, 2, 0).numpy()
 
-    # Reverse normalisation for display
-    image = image * std + mean
+        image = image * std + mean
 
-    # Keep pixel values between 0 and 1
-    image = np.clip(image, 0, 1)
+        image = np.clip(image, 0, 1)
 
-    label = labels_batch[i].item()
+        label = labels_batch[i].item()
 
-    ax.imshow(image)
-    ax.set_title(class_names[label])
-    ax.axis("off")
+        ax.imshow(image)
+        ax.set_title(class_names[label])
+        ax.axis("off")
 
-plt.suptitle("Preprocessed Cancer Cell Images")
-plt.tight_layout()
-plt.show()
+    plt.suptitle("Experiment 5: Augmented Training Images")
+
+    plt.tight_layout()
+    plt.show()
+
+
+# Only run diagnostics when dataset.py is run directly
+if __name__ == "__main__":
+
+    show_dataset_information()
+
+    display_preprocessed_images()
