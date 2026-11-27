@@ -4,17 +4,20 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="introduced more dataset handeling and analysing the dataset provided">
-      <change afterPath="$PROJECT_DIR$/src/test_dinov2.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/test_dinov2_real_image.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/train_classifier.py" afterDir="false" />
+    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images.">
+      <change afterPath="$PROJECT_DIR$/inspect_preprocessing.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/dataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/dataset.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/train_classifier.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/train_classifier.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="8988" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -38,64 +41,71 @@
     &quot;accountId&quot;: &quot;18325b0b-226c-46a6-8257-9a0860910330&quot;
   }
 }</component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000002367717034" />
-      <entry key="S2" value="1.0222621832226542" />
-      <entry key="S5" value="1.2540869172306963" />
-      <entry key="S10" value="1.7654019978850817" />
-      <entry key="S30" value="4.295743990311687" />
-      <entry key="S60" value="6.960068640956319" />
-      <entry key="M2" value="9.3551735717154" />
-      <entry key="M5" value="11.484288100210094" />
-      <entry key="M10" value="12.50738986618199" />
-      <entry key="M15" value="12.934432838414814" />
-      <entry key="M30" value="14.078355976877496" />
-      <entry key="H1" value="26.230862035971132" />
-      <entry key="H2" value="71.95483226109724" />
-      <entry key="H4" value="141.17525609904848" />
-      <entry key="D1" value="260.7541465691138" />
-      <entry key="W1" value="290.66672563333486" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0000000900610064" />
+      <entry key="S60" value="1.0013195250390052" />
+      <entry key="M2" value="1.2484234458515588" />
+      <entry key="M5" value="14.556814974004896" />
+      <entry key="M10" value="77.62476005029504" />
+      <entry key="M15" value="153.65447565736412" />
+      <entry key="M30" value="365.1514712150099" />
+      <entry key="H1" value="662.4917030277537" />
+      <entry key="H2" value="955.7416274290314" />
+      <entry key="H4" value="1178.3475054558949" />
+      <entry key="D1" value="1561.381473985078" />
+      <entry key="W1" value="1720.529987742826" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="6.047967522646305E-209" />
-      <entry key="S60" value="1.2443891804556341E-104" />
-      <entry key="M2" value="1.879598115372301E-52" />
-      <entry key="M5" value="3.9135091883931376E-21" />
-      <entry key="M10" value="1.0820637745850324E-10" />
-      <entry key="M15" value="3.273973978245272E-7" />
-      <entry key="M30" value="9.9090214182594E-4" />
-      <entry key="H1" value="0.05452040018644842" />
-      <entry key="H2" value="0.4044230382749232" />
-      <entry key="H4" value="1.1014822553892052" />
-      <entry key="D1" value="2.5386167911236917" />
-      <entry key="W1" value="2.929278502911139" />
+      <entry key="S2" value="1.9677410811249483E-215" />
+      <entry key="S5" value="1.3109619575851823E-86" />
+      <entry key="S10" value="1.1479315006138485E-43" />
+      <entry key="S30" value="5.522503624384651E-15" />
+      <entry key="S60" value="9.55710016376985E-8" />
+      <entry key="M2" value="4.3755457961242874E-4" />
+      <entry key="M5" value="0.09472997158969496" />
+      <entry key="M10" value="0.8316818388705494" />
+      <entry key="M15" value="2.028118369951264" />
+      <entry key="M30" value="6.617542064889216" />
+      <entry key="H1" value="14.738865983157558" />
+      <entry key="H2" value="23.477874554206284" />
+      <entry key="H4" value="30.159488651687823" />
+      <entry key="D1" value="38.85737253656684" />
+      <entry key="W1" value="41.48068489932483" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9012504626108302" />
-      <entry key="MS500" value="0.9794205291646815" />
-      <entry key="S2" value="1.0169537526683305" />
-      <entry key="S5" value="1.251430540456734" />
-      <entry key="S10" value="1.7634166495626133" />
-      <entry key="S30" value="4.293825517175381" />
-      <entry key="S60" value="6.958436335320039" />
-      <entry key="M2" value="9.35405488068053" />
-      <entry key="M5" value="11.483729434020402" />
-      <entry key="M10" value="12.50708122284804" />
-      <entry key="M15" value="12.934218187861362" />
-      <entry key="M30" value="14.079190772941136" />
-      <entry key="H1" value="26.285011339277464" />
-      <entry key="H2" value="72.35856589671047" />
-      <entry key="H4" value="142.27602096464133" />
-      <entry key="D1" value="263.29253655087876" />
-      <entry key="W1" value="293.595967888204" />
+      <entry key="MS100" value="0.9265880618903709" />
+      <entry key="MS500" value="0.9848664428955506" />
+      <entry key="S2" value="0.9961949481330542" />
+      <entry key="S5" value="0.9984762383082793" />
+      <entry key="S10" value="0.9992378287015956" />
+      <entry key="S30" value="0.9997459683396642" />
+      <entry key="S60" value="1.0011912500919893" />
+      <entry key="M2" value="1.248404980207197" />
+      <entry key="M5" value="14.638073305659763" />
+      <entry key="M10" value="78.41673207931008" />
+      <entry key="M15" value="155.62976522414164" />
+      <entry key="M30" value="371.70583407881503" />
+      <entry key="H1" value="677.1727914963453" />
+      <entry key="H2" value="979.1776669472323" />
+      <entry key="H4" value="1208.4812909942345" />
+      <entry key="D1" value="1600.2335835543915" />
+      <entry key="W1" value="1762.009882817914" />
     </decayedShown>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1,
@@ -109,34 +119,37 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.analyse_dataset.executor&quot;: &quot;Run&quot;,
-    &quot;Python.check_image_dimension.executor&quot;: &quot;Run&quot;,
-    &quot;Python.dataset.executor&quot;: &quot;Run&quot;,
-    &quot;Python.inspect_dataset.executor&quot;: &quot;Run&quot;,
-    &quot;Python.test_dinov2.executor&quot;: &quot;Run&quot;,
-    &quot;Python.test_dinov2_real_image.executor&quot;: &quot;Run&quot;,
-    &quot;Python.test_pytorch.executor&quot;: &quot;Run&quot;,
-    &quot;Python.train_classifier.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.analyse_dataset.executor": "Run",
+    "Python.check_image_dimension.executor": "Run",
+    "Python.dataset.executor": "Run",
+    "Python.inspect_dataset.executor": "Run",
+    "Python.inspect_preprocessing.executor": "Run",
+    "Python.test_dinov2.executor": "Run",
+    "Python.test_dinov2_real_image.executor": "Run",
+    "Python.test_pytorch.executor": "Run",
+    "Python.train_classifier.executor": "Run",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "junie.onboarding.icon.badge.shown": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "to.speed.mode.migration.done": "true"
   }
-}</component>
+}]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -155,7 +168,9 @@
       <workItem from="1794672811128" duration="2769000" />
       <workItem from="1794920437081" duration="9487000" />
       <workItem from="1795022462503" duration="1160000" />
-      <workItem from="1795023662919" duration="9029000" />
+      <workItem from="1795023662919" duration="10524000" />
+      <workItem from="1795097146617" duration="567000" />
+      <workItem from="1795699391493" duration="8000" />
     </task>
     <task id="LOCAL-00001" summary="Add a new project to Git">
       <option name="closed" value="true" />
@@ -189,18 +204,52 @@
       <option name="project" value="LOCAL" />
       <updated>1794676336380</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images.">
+      <option name="closed" value="true" />
+      <created>1795086184238</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1795086184238</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images.">
+      <option name="closed" value="true" />
+      <created>1795086233395</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1795086233395</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="CUSTOM_BOOLEAN_PROPERTIES">
+                <map>
+                  <entry key="Show.Git.Branches" value="true" />
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Add a new project to Git" />
     <MESSAGE value="Installed PyTorch and added a file to test that it's running a receive GPU information" />
     <MESSAGE value="created code to ensure i can load and access the cell image dataset" />
     <MESSAGE value="introduced more dataset handeling and analysing the dataset provided" />
-    <option name="LAST_COMMIT_MESSAGE" value="introduced more dataset handeling and analysing the dataset provided" />
+    <MESSAGE value="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images." />
+    <option name="LAST_COMMIT_MESSAGE" value="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images." />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
