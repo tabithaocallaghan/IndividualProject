@@ -1,3 +1,4 @@
 #README
 
-This is my work for developing a ViT for my individual project.
+Machine Learning for Fluorescent Cancer Cell Image Classification 
+My 3rd year individual project using DINOv2 
