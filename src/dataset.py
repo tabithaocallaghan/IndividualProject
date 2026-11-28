@@ -33,7 +33,7 @@ PADDING_COLOUR = (225, 225, 225) #white padding
 #3 preprocessing
 
 class PadToPatchMultiple:
-    def __init__(self, patch_size, fill = (225,225,225)):
+    def __init__(self, patch_size, fill = (225,0,0)):
         self.patch_size = patch_size
         self.fill = fill
 
@@ -273,10 +273,6 @@ def show_dataset_information():
 
     #checking a batch
     images, labels_batch = next(iter(train_loader))
-
-    print("Batch Information")
-    print("Image batch shape: ", images.shape)
-    print("Label batch shape: ", labels_batch.shape)
 
 def display_preprocessed_images():
 

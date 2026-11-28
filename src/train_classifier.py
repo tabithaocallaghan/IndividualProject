@@ -24,11 +24,12 @@ from dataset import train_loader, val_loader, test_loader
 
 RANDOM_STATE = 42
 
-EPOCHS = 60
-LEARNING_RATE = 0.001
-WEIGHT_DECAY = 0.01
+EPOCHS = 10
 
-AUGMENTATION_ROUNDS = 3 #pass training images through dataloader 3 times
+BACKBONE_LEARNING_RATE = 1E-5
+CLASSIFIER_LEARNING_RATE = 1E-3
+
+WEIGHT_DECAY = 0.01
 
 CLASS_NAMES = ["Type 1", "Type 2", "Type 3", "Type 4"]
 NUM_CLASSES = len(CLASS_NAMES)
@@ -43,6 +44,8 @@ if torch.cuda.is_available():
     torch.cuda.manual_seed_all(RANDOM_STATE)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+print("\nDevice: ", device)
 
 #saving the model
 CHECKPOINT_PATH = Path(__file__).resolve().parent / "dinov2_vitb14_best_classifer.pth"
@@ -60,95 +63,60 @@ dinov2 = torch.hub.load(
 dinov2 = dinov2.to(device)#moving from cpu to gpu
 dinov2.eval()#moving to eval mode
 
-#freeze parameters
+#freeze the backbone first
 for parameter in dinov2.parameters():
     parameter.requires_grad = False
 
-#4 extract features
-def extract_features(loader, description):
+#unfreeze final two block for finetuning
+for block in dinov2.blocks[-2:]:
+    for parameter in block.parameters():
+        parameter.requires_grad = True
 
-    feature_batches= []
-    label_batches = []
+#allow final normalisation layer to adapt
+for parameter in dinov2.norm.parameters():
+    parameter.requires_grad = True
 
-    with torch.inference_mode(): #using model to make predictions, not train it
-        for images, labels in loader: #loops through data loader
-            images = images.to(device)#moves image tensor to same as dinov2
 
-            features = dinov2(images)#actual feature extraction
+#4 create classifer
+classifer = nn.Linear(
+    FEATURE_DIM,
+    NUM_CLASSES,
+).to(device)
 
-            #moves results to cpu to store them
-            feature_batches.append(features.cpu())
-            label_batches.append(labels.cpu())
+#5 loss function
+criterion = nn.CrossEntropyLoss()
 
-    if not feature_batches:
-        raise ValueError(f"{description} loader did not return any images.")
-
-    all_features = torch.cat(feature_batches, dim=0)
-    all_labels = torch.cat(label_batches, dim=0)
-
-    #checks that dinov2 is returning the correct number of features
-    if all_features.shape[1] != FEATURE_DIM:
-        raise ValueError(f"Expected {FEATURE_DIM} features, but got {all_features.shape[1]}.")
-
-    print(
-        f"{description}: extracted {len(all_features)} feature vectors."
-    )
-    return all_features, all_labels
-
-#5 extracting training features with augmentations
-print("\nExtracting augmented training features...")
-
-training_feature_rounds = []
-training_label_rounds = []
-
-for round_index in range(AUGMENTATION_ROUNDS):
-    print(
-        f"Augmentation round "
-        f"{round_index + 1}/{AUGMENTATION_ROUNDS}"
-    )
-
-    round_features, round_labels = extract_features(
-        train_loader,
-        f"Training round {round_index + 1}"
-    )
-
-    training_feature_rounds.append(round_features)
-    training_label_rounds.append(round_labels)
-
-train_features = torch.cat(training_feature_rounds, dim=0)
-train_labels = torch.cat(training_label_rounds, dim=0)
-
-print(f"Total augmented training examples: {len(train_features)}")
-
-#6 extracting validation features
-print("\nExtracting validation features...")
-
-val_features, val_labels = extract_features(
-    val_loader,
-    "Validation"
+#6 optimizer
+optimizer = optim.AdamW([
+    {
+        'params': [
+            parameter
+            for parameter in dinov2.parameters()
+            if parameter.requires_grad
+        ],
+        'lr': BACKBONE_LEARNING_RATE,
+    },
+    {
+        'params': classifer.parameters(),
+        'lr': CLASSIFIER_LEARNING_RATE
+    },
+],
+    weight_decay=WEIGHT_DECAY,
 )
 
-#move cached features to gpu
-train_features = train_features.to(device)
-train_labels = train_labels.to(device)
-val_features = val_features.to(device)
-val_labels = val_labels.to(device)
 
-#7 creating linear classifer
-#creates linear layer that takes 768 input features and outputs 4 output values
-classifer = nn.Linear(FEATURE_DIM, NUM_CLASSES).to(device)
+#7 save name of trainable backbone layers
+trainable_prefixes = [
+    f"blocks.{index}."
+    for index in range(
+        len(dinov2.blocks) - 2,
+        len(dinov2.blocks)
+    )
+]
 
-#8 loss function and optimiser
-criterion = nn.CrossEntropyLoss() #measures how incorrect model's predictions are compared to true labels
+trainable_prefixes.append("norm")
 
-optimizer = optim.AdamW(
-    classifer.parameters(),
-    lr=LEARNING_RATE,
-    weight_decay=WEIGHT_DECAY
-)#updating classifer weights, only updates linear classifer
-
-#9 training the classifer, main training loop
-
+#8 training and validation
 #store results from every epoch
 train_losses = []
 val_losses = []
@@ -161,43 +129,102 @@ best_val_loss = float('inf')
 print("\nTraining classifer...")
 
 for epoch in range(EPOCHS):
-    classifer.train()#tells pytorch classifer is in training mode
+    # Keep the frozen DINOv2 layers in evaluation mode
+    dinov2.eval()
 
-    train_outputs = classifer(train_features)#classifier makes predictions for all training feature vectors
-    train_loss = criterion(train_outputs, train_labels)#compare predictions with correct for loss
+    # Put only the final two Transformer blocks in training mode
+    for block in dinov2.blocks[-2:]:
+        block.train()
 
-    #update weights
-    optimizer.zero_grad()#clear grads from previous epoch
-    train_loss.backward()#calculates gradients
-    optimizer.step()#updates classifer weights based on gradients
+    # Keep the final normalisation layer in evaluation mode
+    dinov2.norm.eval()
 
-    #training accuracy
-    train_predictions = torch.argmax(train_outputs.detach(), dim=1)
+    #train classifer
+    classifer.train()
 
-    train_accuracy = (
-        (train_predictions == train_labels)
-        .float().mean().item()
-    )
+    total_train_loss = 0
+    correct_train = 0
+    total_train = 0
 
-    classifer.eval() #switches to evaluation mode
+    for images, labels in train_loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        #clear gradients
+        optimizer.zero_grad()
+
+        #pass to dinov2
+        features = dinov2(images)
+
+        #pass dinov2 features through classifer
+        outputs = classifer(features)
+
+        #calculate how incorrect predictions are
+        loss = criterion(outputs, labels)
+
+        #calc gradients for trainable parameters
+        loss.backward()
+
+        #update dinov2 and classifer parameters
+        optimizer.step()
+
+        #record loss
+        total_train_loss += loss.item()
+
+        #calculate predictions
+        predictions = torch.argmax(outputs, dim=1)
+
+        correct_train += (
+                predictions == labels
+        ).sum().item()
+
+        total_train += labels.size(0)
+
+    #calculate average training results
+    train_loss = total_train_loss / len(train_loader)
+
+    train_accuracy = correct_train / total_train
+
+    #validation
+    dinov2.eval()
+    classifer.eval()
+
+    total_val_loss = 0
+    correct_val = 0
+    total_val = 0
 
     with torch.inference_mode():
-        #predicts validation examples
-        val_outputs = classifer(val_features)
-        val_loss = criterion(val_outputs, val_labels)
+        for images, labels in val_loader:
+            images = images.to(device)
+            labels = labels.to(device)
 
-        val_predictions = torch.argmax(val_outputs, dim=1)
+            #extract features w/o updating model
+            features = dinov2(images)
 
-        #same as earlier but not to update weights
-        val_accuracy = (
-            (val_predictions == val_labels)
-            .float().mean().item()
-        )
+            outputs = classifer(features)
 
-    #recording results
-    train_losses.append(train_loss.item())
-    val_losses.append(val_loss.item())
+            loss = criterion(outputs, labels)
 
+            total_val_loss += loss.item()
+
+            predictions = torch.argmax(
+                outputs, dim=1
+            )
+
+            correct_val +=(
+                predictions == labels
+            ).sum().item()
+
+            total_val += labels.size(0)
+
+    val_loss = total_val_loss / len(val_loader)
+
+    val_accuracy = correct_val / total_val
+
+    #store results
+
+    train_losses.append(train_loss)
+    val_losses.append(val_loss)
     train_accuracies.append(train_accuracy)
     val_accuracies.append(val_accuracy)
 
@@ -205,12 +232,22 @@ for epoch in range(EPOCHS):
     if val_loss < best_val_loss:
         best_val_loss = val_loss
 
+        backbone_state = {
+            name: parameter.detach().cpu()
+            for name, parameter in dinov2.state_dict().items()
+            if any(
+                name.startswith(prefix)
+                for prefix in trainable_prefixes
+            )
+        }
+
         torch.save(
             {
-                "classifer.state_dict": classifer.state_dict(),
+                "backbone": backbone_state,
+                "classifier": classifer.state_dict(),
                 "class_names": CLASS_NAMES,
                 "feature_dim": FEATURE_DIM,
-                "backbone": "dinov2_vitb14",
+                "backbone_name": "dinov2_vitb14",
                 "best_val_loss": best_val_loss,
             },
             CHECKPOINT_PATH
@@ -219,13 +256,13 @@ for epoch in range(EPOCHS):
     #display the progress
     print(
         f"Epoch [{epoch + 1}/{EPOCHS}]"
-        f"| Train Loss: {train_loss.item():.4f} "
-        f"| Val Loss: {val_loss.item():.4f} "
+        f"| Train Loss: {train_loss:.4f} "
+        f"| Val Loss: {val_loss:.4f} "
         f"| Train Acc: {train_accuracy:.4f} "
         f"  | Val Acc: {val_accuracy:.4f}"
     )
 
-#10 loading best classifer
+#9 loading best classifer
 
 print("\nTraining complete.")
 
@@ -237,10 +274,16 @@ checkpoint = torch.load(
 )
 
 #takes saves weights and puts into classifer
-classifer.load_state_dict(
-    checkpoint["classifer.state_dict"]
+dinov2.load_state_dict(
+    checkpoint["backbone"],
+    strict=False
 )
 
+classifer.load_state_dict(
+    checkpoint["classifier"]
+)
+
+dinov2.eval()
 classifer.eval() #set to eval mode
 
 print(f"Best validation loss: {checkpoint['best_val_loss']:.4f}")
@@ -250,49 +293,56 @@ print(f"Best model saved to: {CHECKPOINT_PATH}")
 
 print("\nEvaluating test features...")
 
-test_features, test_labels = extract_features(
-    test_loader,
-    "Test"
-)
-
-test_features = test_features.to(device)
-test_labels = test_labels.to(device)
+test_labels_all = []
+test_predictions_all = []
 
 with torch.inference_mode():
-    test_outputs = classifer(test_features) #same feature extration as before
-    test_predictions = torch.argmax(
-        test_outputs, dim=1
-    )
+    for images, labels in test_loader:
+        images = images.to(device)
+        features = dinov2(images)
+        outputs = classifer(features)
 
-    test_labels_np = test_labels.cpu().numpy()
-    test_predictions_np = test_predictions.cpu().numpy()
-
-    test_accuracy = accuracy_score(
-        test_labels_np,
-        test_predictions_np
-    )
-
-    print(
-        f"Test Accuracy: {test_accuracy * 100:.4f} %"
-    )
-
-    print("\nClassification Report:\n")
-
-    print(
-        classification_report(
-            test_labels_np,
-            test_predictions_np,
-            labels=list(range(NUM_CLASSES)),
-            target_names=CLASS_NAMES,
-            digits=4,
-            zero_division=0
+        predictions = torch.argmax(
+            outputs,
+            dim = 1
         )
+
+        test_labels_all.extend(
+            labels.numpy()
+        )
+
+        test_predictions_all.extend(
+            predictions.cpu().numpy()
+        )
+
+#calculate test accuracy
+
+test_accuracy = accuracy_score(
+    test_labels_all,
+    test_predictions_all
+)
+
+print(
+    f"Test Accuracy: {test_accuracy * 100:.4f} %"
+)
+
+print("\nClassification Report:\n")
+
+print(
+    classification_report(
+        test_labels_all,
+        test_predictions_all,
+        labels=list(range(NUM_CLASSES)),
+        target_names=CLASS_NAMES,
+        digits=4,
+        zero_division=0
     )
+)
 
 #12 confusion matrix
 cm = confusion_matrix(
-    test_labels_np,
-    test_predictions_np,
+    test_labels_all,
+    test_predictions_all,
     labels=list(range(NUM_CLASSES))
 )
 

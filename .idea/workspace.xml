@@ -4,8 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images.">
-      <change afterPath="$PROJECT_DIR$/inspect_preprocessing.py" afterDir="false" />
+    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="Refined dataset preprocessing for DINOv2 patch-based training">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/dataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/dataset.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/train_classifier.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/train_classifier.py" afterDir="false" />
@@ -49,59 +48,59 @@
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0000000900610064" />
-      <entry key="S60" value="1.0013195250390052" />
-      <entry key="M2" value="1.2484234458515588" />
-      <entry key="M5" value="14.556814974004896" />
-      <entry key="M10" value="77.62476005029504" />
-      <entry key="M15" value="153.65447565736412" />
-      <entry key="M30" value="365.1514712150099" />
-      <entry key="H1" value="662.4917030277537" />
-      <entry key="H2" value="955.7416274290314" />
-      <entry key="H4" value="1178.3475054558949" />
-      <entry key="D1" value="1561.381473985078" />
-      <entry key="W1" value="1720.529987742826" />
+      <entry key="S2" value="1.0000000253278132" />
+      <entry key="S5" value="1.0022847646828594" />
+      <entry key="S10" value="1.105984861148106" />
+      <entry key="S30" value="2.387957369344664" />
+      <entry key="S60" value="3.7448219409749557" />
+      <entry key="M2" value="5.397511709628309" />
+      <entry key="M5" value="23.514163094401503" />
+      <entry key="M10" value="87.72105453779002" />
+      <entry key="M15" value="149.91204534916113" />
+      <entry key="M30" value="309.9628511884955" />
+      <entry key="H1" value="598.8823812258003" />
+      <entry key="H2" value="989.0528943065154" />
+      <entry key="H4" value="1348.893399690742" />
+      <entry key="D1" value="1937.509317930479" />
+      <entry key="W1" value="2149.55767450122" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="1.9677410811249483E-215" />
-      <entry key="S5" value="1.3109619575851823E-86" />
-      <entry key="S10" value="1.1479315006138485E-43" />
-      <entry key="S30" value="5.522503624384651E-15" />
-      <entry key="S60" value="9.55710016376985E-8" />
-      <entry key="M2" value="4.3755457961242874E-4" />
-      <entry key="M5" value="0.09472997158969496" />
-      <entry key="M10" value="0.8316818388705494" />
-      <entry key="M15" value="2.028118369951264" />
-      <entry key="M30" value="6.617542064889216" />
-      <entry key="H1" value="14.738865983157558" />
-      <entry key="H2" value="23.477874554206284" />
-      <entry key="H4" value="30.159488651687823" />
-      <entry key="D1" value="38.85737253656684" />
-      <entry key="W1" value="41.48068489932483" />
+      <entry key="S2" value="2.0039984516295348E-99" />
+      <entry key="S5" value="3.317102966139677E-40" />
+      <entry key="S10" value="1.821291585381423E-20" />
+      <entry key="S30" value="2.6419465831689233E-7" />
+      <entry key="S60" value="5.809759645303337E-4" />
+      <entry key="M2" value="0.04381461123509994" />
+      <entry key="M5" value="1.1973254985887694" />
+      <entry key="M10" value="4.620504496606247" />
+      <entry key="M15" value="7.559244299002709" />
+      <entry key="M30" value="13.520142478529616" />
+      <entry key="H1" value="22.093596304359906" />
+      <entry key="H2" value="33.335086436805824" />
+      <entry key="H4" value="43.71216677304555" />
+      <entry key="D1" value="58.19036496409676" />
+      <entry key="W1" value="62.2249899410391" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9265880618903709" />
-      <entry key="MS500" value="0.9848664428955506" />
-      <entry key="S2" value="0.9961949481330542" />
-      <entry key="S5" value="0.9984762383082793" />
-      <entry key="S10" value="0.9992378287015956" />
-      <entry key="S30" value="0.9997459683396642" />
-      <entry key="S60" value="1.0011912500919893" />
-      <entry key="M2" value="1.248404980207197" />
-      <entry key="M5" value="14.638073305659763" />
-      <entry key="M10" value="78.41673207931008" />
-      <entry key="M15" value="155.62976522414164" />
-      <entry key="M30" value="371.70583407881503" />
-      <entry key="H1" value="677.1727914963453" />
-      <entry key="H2" value="979.1776669472323" />
-      <entry key="H4" value="1208.4812909942345" />
-      <entry key="D1" value="1600.2335835543915" />
-      <entry key="W1" value="1762.009882817914" />
+      <entry key="MS100" value="0.23815949951098433" />
+      <entry key="MS500" value="0.7505395487571855" />
+      <entry key="S2" value="0.9307722050019508" />
+      <entry key="S5" value="0.9739101884966213" />
+      <entry key="S10" value="1.0899777931939012" />
+      <entry key="S30" value="2.376097873586475" />
+      <entry key="S60" value="3.735605205889965" />
+      <entry key="M2" value="5.432316889822642" />
+      <entry key="M5" value="24.677214943778107" />
+      <entry key="M10" value="92.27420800015537" />
+      <entry key="M15" value="157.39618342123146" />
+      <entry key="M30" value="323.4108720230742" />
+      <entry key="H1" value="620.91232364626" />
+      <entry key="H2" value="1022.3383413562366" />
+      <entry key="H4" value="1392.572752565172" />
+      <entry key="D1" value="1995.6924443812823" />
+      <entry key="W1" value="2211.7815658488917" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -220,7 +219,23 @@
       <option name="project" value="LOCAL" />
       <updated>1795086233395</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="Refined dataset preprocessing for DINOv2 patch-based training">
+      <option name="closed" value="true" />
+      <created>1795791761440</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1795791761441</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Refined dataset preprocessing for DINOv2 patch-based training">
+      <option name="closed" value="true" />
+      <created>1795791784832</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1795791784832</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -249,7 +264,8 @@
     <MESSAGE value="created code to ensure i can load and access the cell image dataset" />
     <MESSAGE value="introduced more dataset handeling and analysing the dataset provided" />
     <MESSAGE value="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images." />
-    <option name="LAST_COMMIT_MESSAGE" value="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images." />
+    <MESSAGE value="Refined dataset preprocessing for DINOv2 patch-based training" />
+    <option name="LAST_COMMIT_MESSAGE" value="Refined dataset preprocessing for DINOv2 patch-based training" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
