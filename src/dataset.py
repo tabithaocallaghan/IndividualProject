@@ -24,39 +24,25 @@ CLASS_FOLDERS = [
     "type4"
 ]
 
-PATCH_SIZE = 14 #image patches in dinov2 vit-b/14
+PATCH_SIZE = 14 #image patches in dinov2 vit-s/14
 BATCH_SIZE = 1 #group of images processed at once
 RANDOM_STATE = 42 #seed for splitting dataset
 
 PADDING_COLOUR = (225, 225, 225) #white padding
 
 #3 preprocessing
-
-class PadToPatchMultiple:
-    def __init__(self, patch_size, fill = (225,0,0)):
-        self.patch_size = patch_size
+class ResizeAndPad:
+    def __init__(self, size, fill=(225, 225, 225)):
+        self.size = size
         self.fill = fill
 
     def __call__(self, image):
-        width, height = image.size
-
-        new_width = ((
-            (width + self.patch_size - 1)
-            // self.patch_size ) * self.patch_size)
-
-        new_height = ((
-            (height + self.patch_size - 1)
-            // self.patch_size ) * self.patch_size)
-
-        #calculating how much padding to add
-        pad_right = new_width - width
-        pad_bottom = new_height - height
-
-        #adding the padding
-        image = ImageOps.expand(
+        image = ImageOps.pad(
             image,
-            (0, 0, pad_right, pad_bottom),
-            fill=self.fill)
+            self.size,
+            method=Image.Resampling.BICUBIC,
+            color=self.fill
+        )
 
         return image
 
@@ -83,8 +69,8 @@ normalise = transforms.Normalize(
 )
 
 #6 evaluation preprocessing
-eval_transform = transforms.Compose([ #combines multiple transformations into single pipeline
-    PadToPatchMultiple(PATCH_SIZE,fill = PADDING_COLOUR),
+eval_transform = transforms.Compose([
+    ResizeAndPad((224, 224), fill=PADDING_COLOUR),
     transforms.ToTensor(),
     normalise
 ])
@@ -92,10 +78,10 @@ eval_transform = transforms.Compose([ #combines multiple transformations into si
 #7 training preprocessing
 #similar to evaluation pipeline but adds random augmentation
 train_transform = transforms.Compose([
-    transforms.RandomHorizontalFlip(p=0.5), #prob of 0.5
+    transforms.RandomHorizontalFlip(p=0.5),
     transforms.RandomVerticalFlip(p=0.5),
     RandomRightAngleRotation(),
-    PadToPatchMultiple(PATCH_SIZE,fill = PADDING_COLOUR),
+    ResizeAndPad((224, 224), fill=PADDING_COLOUR),
     transforms.ToTensor(),
     normalise
 ])

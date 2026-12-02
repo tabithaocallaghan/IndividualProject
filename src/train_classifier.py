@@ -34,7 +34,7 @@ WEIGHT_DECAY = 0.01
 CLASS_NAMES = ["Type 1", "Type 2", "Type 3", "Type 4"]
 NUM_CLASSES = len(CLASS_NAMES)
 
-FEATURE_DIM = 768
+FEATURE_DIM = 384
 
 random.seed(RANDOM_STATE)
 np.random.seed(RANDOM_STATE)
@@ -48,7 +48,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("\nDevice: ", device)
 
 #saving the model
-CHECKPOINT_PATH = Path(__file__).resolve().parent / "dinov2_vitb14_best_classifer.pth"
+CHECKPOINT_PATH = Path(__file__).resolve().parent / "dinov2_vits14_best_classifer.pth"
 
 #3 load dinov2
 
@@ -57,7 +57,7 @@ print("\nLoading DINOv2...")
 #loading model from repo
 dinov2 = torch.hub.load(
     "facebookresearch/dinov2",
-    "dinov2_vitb14"
+    "dinov2_vits14"
 )
 
 dinov2 = dinov2.to(device)#moving from cpu to gpu
