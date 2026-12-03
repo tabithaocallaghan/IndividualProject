@@ -4,9 +4,12 @@ import numpy as np
 import torch
 
 from pathlib import Path
-from torch.utils.data import Dataset, DataLoader, Subset
+
+from scipy.ndimage import affine_transform
+from torch.utils.data import Dataset, DataLoader, Subset, ConcatDataset
 from torchvision import transforms
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageEnhance
+from torchvision.datasets import VisionDataset
 from sklearn.model_selection import train_test_split
 import matplotlib.pyplot as plt
 
@@ -60,22 +63,126 @@ class RandomRightAngleRotation:
 
         return image
 
+#5 saved image augmentation
+def augment_image(image):
+    #random horizontal and vertical flips
+    if random.random() < 0.5:
+        image = ImageOps.mirror(image)
 
-#5 normalisation
+    if random.random() < 0.5:
+        image = ImageOps.flip(image)
+
+    #random right angle rotation
+    angle = random.choice([0, 90, 180, 270])
+    if angle == 90:
+        image = image.transpose(Image.Transpose.ROTATE_90)
+    elif angle == 180:
+        image = image.transpose(Image.Transpose.ROTATE_180)
+    elif angle == 270:
+        image = image.transpose(Image.Transpose.ROTATE_270)
+
+    #small affine transformations
+    affine_transform = transforms.RandomAffine(
+        degrees=12,
+        translate=(0.05, 0.05),
+        scale=(0.95, 1.05),
+        shear=5,
+        interpolation = transforms.InterpolationMode.BICUBIC,
+        fill = PADDING_COLOUR
+    )
+
+    image = affine_transform(image)
+
+    #brightness and contrast variation
+    #image = ImageEnhance.Brightness(image).enhance(
+        #random.uniform(0.9, 1.1))
+
+    #image = ImageEnhance.Contrast(image).enhance(
+        #random.uniform(0.9, 1.1))
+
+    return image
+
+AUGMENTED_PATH = DATASET_PATH.parent / "augmented_training_224"
+TARGET_IMAGES_PER_CLASS = 600
+
+def generate_augmented_images(dataset, train_indices):
+
+    #create separate random generator for reproducibility
+    random.seed(RANDOM_STATE)
+    torch.manual_seed(RANDOM_STATE)
+
+    #create folders for each class
+    for class_name in CLASS_FOLDERS:
+        folder = AUGMENTED_PATH / class_name
+        folder.mkdir(parents=True, exist_ok=True)
+
+    #find training images belonging to each class
+    for class_name, class_index in dataset.class_to_idx.items():
+        class_indices = [
+            index for index in train_indices
+            if dataset.labels[index] == class_index
+        ]
+
+        original_count = len(class_indices)
+
+        #calculate additional images needed
+        additional_count = max(
+            0,
+            TARGET_IMAGES_PER_CLASS - original_count
+        )
+
+        print(f"\n{class_name}")
+        print(f"Original training images: {original_count}")
+        print(f"Augmented images to generate: {additional_count}")
+
+        class_folder = AUGMENTED_PATH / class_name
+
+        # Remove previous generated images to avoid duplicates
+        for old_image in class_folder.glob("aug_*.png"):
+            old_image.unlink()
+
+        for i in range(additional_count):
+            #randomly select original training image
+            original_index = random.choice(class_indices)
+            image_path = dataset.image_paths[original_index]
+
+            #load original image
+            with Image.open(image_path) as image:
+                image = image.convert("RGB")
+
+            #apply augmentation
+            augmented_image = augment_image(image)
+
+            #resize and pad to 224 x 224
+            augmented_image = ImageOps.pad(
+                augmented_image,
+                (224, 224),
+                method=Image.Resampling.BICUBIC,
+                color=PADDING_COLOUR
+            )
+
+            # Save the augmented image
+            save_path = class_folder / f"aug_{i:04d}.png"
+            augmented_image.save(save_path)
+
+        print(f"Augmented {class_name} class with {additional_count} images")
+
+
+#6 normalisation
 #changes numerical values of the image pixels
 normalise = transforms.Normalize(
     mean=[0.485, 0.456, 0.406],
     std=[0.229, 0.224, 0.225]
 )
 
-#6 evaluation preprocessing
+#7 evaluation preprocessing
 eval_transform = transforms.Compose([
     ResizeAndPad((224, 224), fill=PADDING_COLOUR),
     transforms.ToTensor(),
     normalise
 ])
 
-#7 training preprocessing
+#8 training preprocessing
 #similar to evaluation pipeline but adds random augmentation
 train_transform = transforms.Compose([
     transforms.RandomHorizontalFlip(p=0.5),
@@ -86,7 +193,7 @@ train_transform = transforms.Compose([
     normalise
 ])
 
-#8 dataset
+#9 dataset
 #inherit from pytorch dataset
 class CancerCellDataset(Dataset):
     def __init__(self, root_dir, transform=None):
@@ -153,10 +260,48 @@ class CancerCellDataset(Dataset):
 
         return image, label
 
-#9 creating the dataset
+
+# Dataset for saved augmented images
+class AugmentedImageDataset(Dataset):
+
+    def __init__(self, root_dir, class_to_idx, transform=None):
+
+        self.image_paths = []
+        self.labels = []
+        self.transform = transform
+
+        for class_name, class_index in class_to_idx.items():
+
+            class_folder = root_dir / class_name
+
+            image_files = sorted(class_folder.glob("*.png"))
+
+            for image_path in image_files:
+                self.image_paths.append(image_path)
+                self.labels.append(class_index)
+
+        print(f"\nSaved augmented dataset: {len(self.image_paths)} images")
+
+    def __len__(self):
+        return len(self.image_paths)
+
+    def __getitem__(self, index):
+
+        image_path = self.image_paths[index]
+        label = self.labels[index]
+
+        with Image.open(image_path) as image:
+            image = image.convert("RGB")
+
+        if self.transform is not None:
+            image = self.transform(image)
+
+        return image, label
+
+#10 creating the dataset
 train_full_dataset = CancerCellDataset(
     root_dir=DATASET_PATH,
-    transform = train_transform
+    transform = eval_transform
 ) #creates a dataset containing all images using training transformations
 
 eval_full_dataset = CancerCellDataset(
@@ -166,7 +311,7 @@ eval_full_dataset = CancerCellDataset(
 
 labels = train_full_dataset.labels
 
-#10 splitting the dataset
+#11 splitting the dataset
 #creating indices
 indices = list(range(len(train_full_dataset)))
 
@@ -185,6 +330,7 @@ remaining_labels = [
     for index in remaining_indices
 ]
 
+
 #gives 15% validation and 15% test
 val_indices, test_indices = train_test_split(
     remaining_indices,
@@ -193,20 +339,37 @@ val_indices, test_indices = train_test_split(
     stratify=remaining_labels
 )
 
-#11 creating subsets
-train_dataset = Subset(
+#12 generate augmented images
+generate_augmented_images(
     train_full_dataset,
-    train_indices)
+    train_indices
+)
 
+# Load saved augmented images
+augmented_dataset = AugmentedImageDataset(
+    root_dir=AUGMENTED_PATH,
+    class_to_idx=train_full_dataset.class_to_idx,
+    transform=eval_transform
+)
+
+# create training dataset containing original + augmented images
+train_dataset = ConcatDataset([
+    Subset(train_full_dataset, train_indices),
+    augmented_dataset
+])
+
+# Validation and test remain unchanged
 val_dataset = Subset(
     eval_full_dataset,
-    val_indices)
+    val_indices
+)
 
 test_dataset = Subset(
     eval_full_dataset,
-    test_indices)
+    test_indices
+)
 
-#12 creating dataloaders
+#13 creating dataloaders
 #manages how images are delivered to the model
 
 #creates a pytorch random number generator and gives it a seed
@@ -240,7 +403,7 @@ test_loader = DataLoader(
     generator=generator
 )
 
-#13 dataset diagnostics
+#14 dataset diagnostics
 def show_dataset_information():
 
     print("Class Distribution")

@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="Adapted DINO model to allow fine-tuning">
+    <list default="true" id="f1e7faeb-4028-4749-b0d6-9a1df332f2a0" name="Changes" comment="Changed back to DINOv2 ViT-S/14 and updated to resize for 224 x 224">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/dataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/dataset.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/train_classifier.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/train_classifier.py" afterDir="false" />
@@ -46,61 +46,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.000016551337969" />
-      <entry key="S2" value="1.1525049164591388" />
-      <entry key="S5" value="2.8886905674821644" />
-      <entry key="S10" value="5.842675831940692" />
-      <entry key="S30" value="10.309688600970638" />
-      <entry key="S60" value="11.994945401098173" />
-      <entry key="M2" value="12.95384152798692" />
-      <entry key="M5" value="13.57055758532701" />
-      <entry key="M10" value="13.783404894129335" />
-      <entry key="M15" value="13.85518351190751" />
-      <entry key="M30" value="13.927381041929182" />
-      <entry key="H1" value="13.963756351581617" />
-      <entry key="H2" value="14.42207012996147" />
-      <entry key="H4" value="42.45023220055996" />
-      <entry key="D1" value="1032.4764703619066" />
-      <entry key="W1" value="1974.8761990787839" />
+      <entry key="MS100" value="1.6716365746187747" />
+      <entry key="MS500" value="3.300974780914712" />
+      <entry key="S2" value="5.533472702537975" />
+      <entry key="S5" value="6.346126191849838" />
+      <entry key="S10" value="6.660556741872793" />
+      <entry key="S30" value="6.8839400626067935" />
+      <entry key="S60" value="6.941597347078347" />
+      <entry key="M2" value="6.970724305347747" />
+      <entry key="M5" value="7.017909212812142" />
+      <entry key="M10" value="7.350768065372061" />
+      <entry key="M15" value="7.932858183449927" />
+      <entry key="M30" value="12.669973164962313" />
+      <entry key="H1" value="39.62343956416493" />
+      <entry key="H2" value="100.65119380708593" />
+      <entry key="H4" value="172.71317342141947" />
+      <entry key="D1" value="895.7347095495869" />
+      <entry key="W1" value="2143.7083155190808" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="0.0" />
-      <entry key="S60" value="0.0" />
-      <entry key="M2" value="3.558516183266937E-203" />
-      <entry key="M5" value="4.386036328621834E-81" />
-      <entry key="M10" value="2.7965294278298096E-40" />
-      <entry key="M15" value="1.1652838086687091E-26" />
-      <entry key="M30" value="5.308330247701786E-13" />
-      <entry key="H1" value="4.37778820734393E-6" />
-      <entry key="H2" value="0.014838696492400457" />
-      <entry key="H4" value="0.9222516009581153" />
-      <entry key="D1" value="30.588552662050763" />
-      <entry key="W1" value="56.76308046920768" />
+      <entry key="S10" value="1.699422652034589E-176" />
+      <entry key="S30" value="2.570990474524337E-59" />
+      <entry key="S60" value="5.0704935406058586E-30" />
+      <entry key="M2" value="2.25177966253583E-15" />
+      <entry key="M5" value="1.3941229824951798E-6" />
+      <entry key="M10" value="0.00132482484633876" />
+      <entry key="M15" value="0.015054038044437152" />
+      <entry key="M30" value="0.24623679573211354" />
+      <entry key="H1" value="1.4063733905496345" />
+      <entry key="H2" value="3.7912674235296877" />
+      <entry key="H4" value="6.4451515377984885" />
+      <entry key="D1" value="28.2661931553543" />
+      <entry key="W1" value="63.57300260881875" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.8122523963562355" />
-      <entry key="MS500" value="0.9592699893868378" />
-      <entry key="S2" value="1.1265660528846428" />
-      <entry key="S5" value="2.847510412619677" />
-      <entry key="S10" value="5.806380747515375" />
-      <entry key="S30" value="10.291625165941092" />
-      <entry key="S60" value="11.984932774499095" />
-      <entry key="M2" value="12.948567986614337" />
-      <entry key="M5" value="13.56838099609192" />
-      <entry key="M10" value="13.782305141015897" />
-      <entry key="M15" value="13.854447776983209" />
-      <entry key="M30" value="13.927011886378512" />
-      <entry key="H1" value="13.963575816018617" />
-      <entry key="H2" value="14.43679419887429" />
-      <entry key="H4" value="43.37174519880367" />
-      <entry key="D1" value="1063.0612102843888" />
-      <entry key="W1" value="2031.638276283101" />
+      <entry key="MS100" value="1.6191388835539542" />
+      <entry key="MS500" value="3.2716143198983514" />
+      <entry key="S2" value="5.514435678359352" />
+      <entry key="S5" value="6.336480981410366" />
+      <entry key="S10" value="6.655324525587299" />
+      <entry key="S30" value="6.882097280225678" />
+      <entry key="S60" value="6.940663106501436" />
+      <entry key="M2" value="6.9702539305112285" />
+      <entry key="M5" value="7.017719999804969" />
+      <entry key="M10" value="7.351977543640243" />
+      <entry key="M15" value="7.9477497211423085" />
+      <entry key="M30" value="12.915234678190458" />
+      <entry key="H1" value="41.026364025306655" />
+      <entry key="H2" value="104.43734043377346" />
+      <entry key="H4" value="179.1537990314528" />
+      <entry key="D1" value="923.9974249334256" />
+      <entry key="W1" value="2207.2801992805234" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -243,7 +243,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795874188323</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="Changed back to DINOv2 ViT-S/14 and updated to resize for 224 x 224">
+      <option name="closed" value="true" />
+      <created>1796243551738</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1796243551738</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -274,18 +282,8 @@
     <MESSAGE value="Implemented DINOv2 image classification pipeline and completed Experiments 1–5.&#10;&#10;- Established a four-class cancer cell image classification pipeline using frozen DINOv2 ViT-S/14 features.&#10;- Implemented a linear classification head with class-weighted cross-entropy loss.&#10;- Evaluated model performance using accuracy, precision, recall, F1-score and confusion matrices.&#10;- Investigated the effects of class weighting, image padding and training duration.&#10;- Implemented training data augmentation using horizontal/vertical flips and rotations.&#10;- Achieved 70.92% test accuracy in Experiment 5 using three augmented feature sets per training image.&#10;- Saved experiment configurations and model evaluation results.&#10;&#10;Experiment 6 will investigate the effect of data augmentation through a controlled comparison using unaugmented training images." />
     <MESSAGE value="Refined dataset preprocessing for DINOv2 patch-based training" />
     <MESSAGE value="Adapted DINO model to allow fine-tuning" />
-    <option name="LAST_COMMIT_MESSAGE" value="Adapted DINO model to allow fine-tuning" />
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/main.py</url>
-          <line>8</line>
-          <option name="timeStamp" value="1" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
+    <MESSAGE value="Changed back to DINOv2 ViT-S/14 and updated to resize for 224 x 224" />
+    <option name="LAST_COMMIT_MESSAGE" value="Changed back to DINOv2 ViT-S/14 and updated to resize for 224 x 224" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/IndividualProject$dataset.coverage" NAME="dataset Coverage Results" MODIFIED="1795023967890" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />

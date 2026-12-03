@@ -26,7 +26,7 @@ RANDOM_STATE = 42
 
 EPOCHS = 10
 
-BACKBONE_LEARNING_RATE = 1E-5
+BACKBONE_LEARNING_RATE = 5E-6
 CLASSIFIER_LEARNING_RATE = 1E-3
 
 WEIGHT_DECAY = 0.01
@@ -43,12 +43,13 @@ torch.manual_seed(RANDOM_STATE)
 if torch.cuda.is_available():
     torch.cuda.manual_seed_all(RANDOM_STATE)
 
+#ensure gpu is being used
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 print("\nDevice: ", device)
 
 #saving the model
-CHECKPOINT_PATH = Path(__file__).resolve().parent / "dinov2_vits14_best_classifer.pth"
+CHECKPOINT_PATH = Path(__file__).resolve().parent / "dinov2_vits14_full_finetune.pth"
 
 #3 load dinov2
 
@@ -63,17 +64,9 @@ dinov2 = torch.hub.load(
 dinov2 = dinov2.to(device)#moving from cpu to gpu
 dinov2.eval()#moving to eval mode
 
-#freeze the backbone first
+
+#unfreeze the backbone
 for parameter in dinov2.parameters():
-    parameter.requires_grad = False
-
-#unfreeze final two block for finetuning
-for block in dinov2.blocks[-2:]:
-    for parameter in block.parameters():
-        parameter.requires_grad = True
-
-#allow final normalisation layer to adapt
-for parameter in dinov2.norm.parameters():
     parameter.requires_grad = True
 
 
@@ -123,21 +116,14 @@ val_losses = []
 train_accuracies = []
 val_accuracies = []
 
-#start with inf high val loss so frist epoch will be better
-best_val_loss = float('inf')
+best_val_accuracy = 0.0
 
 print("\nTraining classifer...")
 
 for epoch in range(EPOCHS):
-    # Keep the frozen DINOv2 layers in evaluation mode
-    dinov2.eval()
 
-    # Put only the final two Transformer blocks in training mode
-    for block in dinov2.blocks[-2:]:
-        block.train()
-
-    # Keep the final normalisation layer in evaluation mode
-    dinov2.norm.eval()
+    # Put the entire DINOv2 backbone into training mode
+    dinov2.train()
 
     #train classifer
     classifer.train()
@@ -229,16 +215,12 @@ for epoch in range(EPOCHS):
     val_accuracies.append(val_accuracy)
 
     #saving the best model
-    if val_loss < best_val_loss:
-        best_val_loss = val_loss
+    if val_accuracy > best_val_accuracy:
+        best_val_accuracy = val_accuracy
 
         backbone_state = {
             name: parameter.detach().cpu()
             for name, parameter in dinov2.state_dict().items()
-            if any(
-                name.startswith(prefix)
-                for prefix in trainable_prefixes
-            )
         }
 
         torch.save(
@@ -247,8 +229,9 @@ for epoch in range(EPOCHS):
                 "classifier": classifer.state_dict(),
                 "class_names": CLASS_NAMES,
                 "feature_dim": FEATURE_DIM,
-                "backbone_name": "dinov2_vitb14",
-                "best_val_loss": best_val_loss,
+                "backbone_name": "dinov2_vits14",
+                "best_val_accuracy": best_val_accuracy,
+                "best_epoch": epoch + 1
             },
             CHECKPOINT_PATH
         )
@@ -286,7 +269,8 @@ classifer.load_state_dict(
 dinov2.eval()
 classifer.eval() #set to eval mode
 
-print(f"Best validation loss: {checkpoint['best_val_loss']:.4f}")
+print(f"Best validation accuracy: {checkpoint['best_val_accuracy']:.4f}")
+print(f"Best epoch: {checkpoint['best_epoch']}")
 print(f"Best model saved to: {CHECKPOINT_PATH}")
 
 #11 test evaluation
